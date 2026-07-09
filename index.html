@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="None">
+        
+        
+        <link rel="shortcut icon" href="img/favicon.ico">
+        <title>Documentação Backend</title>
+        <link href="css/bootstrap.min.css" rel="stylesheet">
+        <link href="css/fontawesome.min.css" rel="stylesheet">
+        <link href="css/brands.min.css" rel="stylesheet">
+        <link href="css/solid.min.css" rel="stylesheet">
+        <link href="css/v4-font-face.min.css" rel="stylesheet">
+        <link href="css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body class="homepage">
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href=".">Documentação Backend</a>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#relatorio-de-arquitetura-arquitetura-limpa" class="nav-link">Relatório de Arquitetura — Arquitetura Limpa</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#1-visao-geral" class="nav-link">1. Visão Geral</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#2-estrutura-padrao-de-um-modulo-exemplo-crm" class="nav-link">2. Estrutura Padrão de um Módulo (Exemplo: CRM)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#3-padroes-de-projeto-aplicados" class="nav-link">3. Padrões de Projeto Aplicados</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#4-fluxo-de-dependencia-entre-camadas" class="nav-link">4. Fluxo de Dependência entre Camadas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="relatorio-de-arquitetura-arquitetura-limpa">Relatório de Arquitetura — Arquitetura Limpa</h1>
+<hr />
+<h2 id="1-visao-geral">1. Visão Geral</h2>
+<p>O sistema é construído de forma modular, onde cada módulo encapsula seu próprio contexto delimitado. A arquitetura padrão adotada para todos os módulos segue os princípios de <strong>Clean Architecture</strong>, organizando o código internamente em <strong>5 camadas</strong> com direção de dependência de fora para dentro:</p>
+<pre><code>presentation → application → domain ← persistence
+                                      ↑
+                                    infra
+</code></pre>
+<p>As camadas externas (presentation, persistence, infra) dependem das camadas internas (application, domain), e <strong>nunca o contrário</strong> — respeitando a <strong>Regra de Dependência</strong> (Dependency Rule).</p>
+<blockquote>
+<p>💡 <strong>Aviso de Exemplo:</strong> Para fins didáticos e melhor visualização das regras, <strong>utilizaremos o módulo CRM (<code>com.indux.modules.crm</code>) como exemplo prático</strong> em toda esta documentação. As regras, estruturas e padrões demonstrados nele ditam a forma geral como qualquer módulo do sistema deve ser construído.</p>
+</blockquote>
+<hr />
+<h2 id="2-estrutura-padrao-de-um-modulo-exemplo-crm">2. Estrutura Padrão de um Módulo (Exemplo: CRM)</h2>
+<p>De maneira geral, todo módulo é autossuficiente em relação ao seu domínio. Isso significa que ele próprio define internamente as partes que se relacionam diretamente às suas regras de negócio. </p>
+<p>A estrutura de diretórios padrão de um módulo deve respeitar a seguinte divisão:</p>
+<pre><code class="language-text">crm/                  ← Diretório raiz do módulo (usando CRM como exemplo)
+├── domain/           ← Núcleo: entidades e contratos puros (sem frameworks)
+│   ├── entity/       ← Entidades de domínio (POJOs) pertinentes ao módulo
+│   ├── enums/        ← Enumerações de negócio
+│   └── gateway/      ← Interfaces (portas) que definem contratos de dados
+│
+├── application/      ← Orquestração: casos de uso, transformações e fluxos
+│   ├── dto/
+│   │   ├── request/  ← DTOs de entrada (contratos da API do módulo)
+│   │   ├── response/ ← DTOs de saída
+│   │   └── filter/   ← DTOs de filtro para listagens e buscas
+│   ├── gateway/      ← Interfaces de filtros avançados
+│   ├── mapper/       ← Mappers MapStruct (Entity ↔ Model ↔ DTO)
+│   └── service/      ← Services (@Service) contendo as regras de negócio orquestradas
+│
+├── persistence/      ← Implementações concretas de dados do módulo
+│   ├── model/        ← Modelos de banco de dados (@Document para MongoDB)
+│   ├── repository/   ← Repositories Spring Data e implementações Custom
+│   └── gateway/      ← Implementação real dos Gateways definidos no `domain`
+│
+├── presentation/     ← Exposição para o mundo externo
+│   └──               ← Controllers REST (@RestController) expondo os endpoints do módulo
+│
+└── infra/            ← Componentes de infraestrutura isolados e úteis apenas ao módulo
+    └── scheduler/    ← Jobs agendados (ex: @Scheduled)
+</code></pre>
+<hr />
+<h2 id="3-padroes-de-projeto-aplicados">3. Padrões de Projeto Aplicados</h2>
+<p>A arquitetura do sistema apoia-se em um conjunto de padrões de projeto (Design Patterns) adotados uniformemente em todos os módulos para garantir desacoplamento, testabilidade e facilidade de manutenção.</p>
+<h3 id="31-gateway-pattern-inversao-de-dependencia-dip">3.1 Gateway Pattern (Inversão de Dependência — DIP)</h3>
+<p>O princípio central de acesso a dados é a <strong>Inversão de Dependência</strong>. A camada de <code>domain</code> não conhece a base de dados ou qual tecnologia é utilizada. Ela apenas define <strong>Interfaces (Portas)</strong> que declaram os contratos das operações de dados necessárias.</p>
+<p>A camada de <code>persistence</code> é responsável por fornecer as <strong>Implementações (Adaptadores)</strong> concretas dessas interfaces, resolvendo a comunicação com o banco de dados. Os <code>Services</code> na camada de aplicação dependem e interagem apenas com as interfaces, sendo completamente agnósticos ao framework de persistência.</p>
+<hr />
+<h3 id="32-dto-pattern-data-transfer-object">3.2 DTO Pattern (Data Transfer Object)</h3>
+<p>A comunicação de dados entre a camada de apresentação (Controllers) e a aplicação (Services) ocorre de forma isolada, nunca "vazando" as entidades de domínio ou os modelos de banco para o mundo externo. </p>
+<p>Utilizamos DTOs implementados como <strong>Java Records</strong> (imutáveis por natureza), que se dividem em três grandes propósitos:
+- <strong>Request DTOs:</strong> Estruturam os dados e as cargas (payloads) que entram no módulo via API.
+- <strong>Response DTOs:</strong> Estruturam e limitam os dados que são devolvidos de forma segura aos clientes.
+- <strong>Filter DTOs:</strong> Encapsulam parâmetros complexos e paginações para listagens e consultas dinâmicas.</p>
+<blockquote>
+<p>📌 <strong>Convenção:</strong> O contrato do payload JSON é sempre mantido em <strong>português</strong> utilizando a anotação <code>@JsonProperty</code>, enquanto os atributos internos na classe Java são rigorosamente nomeados em <strong>inglês</strong>.</p>
+</blockquote>
+<hr />
+<h3 id="33-mapper-pattern-mapstruct">3.3 Mapper Pattern (MapStruct)</h3>
+<p>As conversões bidirecionais contínuas entre as diferentes representações de dados de cada camada (<code>Request ↔ Entity ↔ Model ↔ Response</code>) são automatizadas e orquestradas através do framework <strong>MapStruct</strong>. </p>
+<p>Ele permite definir interfaces simples de mapeamento, gerando o código real de conversão e alocação de propriedades (type-safe) em tempo de compilação. Isso diminui drasticamente a quantidade de código <em>boilerplate</em> dentro do projeto.</p>
+<hr />
+<h3 id="34-repository-pattern-spring-data-custom-query">3.4 Repository Pattern (Spring Data + Custom Query)</h3>
+<p>O acesso a banco é orquestrado em três níveis dentro da camada de persistência para suportar tanto queries triviais quanto avançadas:
+1. <strong>MongoRepository:</strong> Interfaces padronizadas do ecossistema Spring Data para injetar operações CRUD nativas prontas.
+2. <strong>RepositoryCustom:</strong> Interfaces criadas manualmente para estabelecer assinaturas de buscas complexas e filtros dinâmicos que o Spring Data não tem como inferir sozinho.
+3. <strong>RepositoryCustomImpl:</strong> A implementação concreta das operações avançadas, normalmente utilizando as engines nativas de query (<code>MongoTemplate</code>) e projeções altamente granulares.</p>
+<hr />
+<h3 id="35-entidades-e-enums-de-dominio">3.5 Entidades e Enums de Domínio</h3>
+<p>O núcleo representacional de um módulo não carrega nenhuma anotação ligada à web, entrega ou persistência. 
+As <strong>Entidades</strong> são <strong>POJOs puros</strong> (onde utiliza-se o Lombok apenas para gerar os construtores, Getters/Setters e Builders) contendo puramente as informações da regra de negócio. 
+Os <strong>Enums</strong>, por sua vez, agrupam as opções, os classificadores e constantes de negócio do respectivo módulo de forma rigorosa.</p>
+<hr />
+<h3 id="36-modelos-de-persistencia-models">3.6 Modelos de Persistência (Models)</h3>
+<p>As representações físicas dos dados (classes que efetivamente são transformadas em documentos no MongoDB) são restritas à camada de persistência. Elas recebem o aparato técnico do framework:
+- Anotação <code>@Document</code> para vínculo com as coleções no banco.
+- Vínculos <code>@DBRef</code> para criar relacionamentos inter-documentos de forma declarativa.
+- Anotações como <code>@CreatedDate</code> para auditoria automática de tempo.</p>
+<p>A grande vantagem é que qualquer mudança no esquema ou estrutura do banco nunca corrompe ou interfere nas entidades de domínio, pois o fluxo será interceptado pelo Mapper.</p>
+<hr />
+<h3 id="37-services-application-layer">3.7 Services (Application Layer)</h3>
+<p>As classes de Serviço orquestram os casos de uso vitais do módulo. Seu escopo de atuação abrange:
+- <strong>Orquestração Transacional:</strong> Delimitação de limites de sucesso e rollback em operações de banco (uso do <code>@Transactional</code>).
+- <strong>Injeção via Construtor:</strong> Toda dependência é inserida através do construtor da classe, fortalecendo a estabilidade e dispensando do uso direto de <code>@Autowired</code> na propriedade.
+- <strong>Mediação Lógica:</strong> Eles recebem o tráfego do Controller, disparam as conversões nos Mappers, orquestram regras e executam a escrita ou leitura usando estritamente os Gateways.</p>
+<hr />
+<h3 id="38-controllers-presentation-layer">3.8 Controllers (Presentation Layer)</h3>
+<p>Atuam única e exclusivamente como os portões REST daquele módulo. Regras essenciais incluem:
+- Recebem os pacotes HTTP e os transformam nos <em>Request DTOs</em>, repassando a bola para os Services o mais rápido possível.
+- <strong>Jamais</strong> devem possuir blocos lógicos de negócio.
+- <strong>Jamais</strong> devem instanciar conexões a repositórios e nem usar os Gateways diretamente.
+- São encarregados de receber a paginação e parâmetros de upload de arquivo nativos (arquivos <code>multipart</code>).</p>
+<hr />
+<h3 id="39-schedulers-infra-layer">3.9 Schedulers (Infra Layer)</h3>
+<p>Rotinas secundárias que processam dados em plano de fundo ou que reagem a agendamentos temporais (como jobs do <code>@Scheduled</code>) se ancoram na infraestrutura própria do módulo. O Scheduler atua fundamentalmente como um "relógio" que, quando desperta, apenas invoca o <code>Service</code> apropriado para desencadear a ação pretendida, não abrigando processamento de negócio nele próprio.</p>
+<hr />
+<h2 id="4-fluxo-de-dependencia-entre-camadas">4. Fluxo de Dependência entre Camadas</h2>
+<p><img alt="Fluxo de Dependência entre Camadas" src="4.jpg" /></p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = ".",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="js/base.js"></script>
+        <script src="search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
+
+<!--
+MkDocs version : 1.6.1
+Build Date UTC : 2026-07-09 23:51:40.901214+00:00
+-->
